@@ -29,7 +29,7 @@ select_tool() {
     printf '%d. all\n' "$all_choice"
 
     while true; do
-        printf 'Choose one or more options (num1 num2 ... OR num1,num2,... OR 4/all): '
+        printf 'Choose one or more options (1 2 ... OR 1,2,... OR all): '
         if ! IFS= read -r choice; then
             err "No selection received for $category tools"
             return 1
