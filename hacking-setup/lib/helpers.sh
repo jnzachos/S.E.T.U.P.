@@ -12,7 +12,7 @@ select_tool() {
     shift
     local -a tools=("$@")
     local -a choices=() selected_tools=()
-    local choice tool selected_choice existing index=1 all_choice duplicate valid matched
+    local choice tool selected_choice existing index=1 all_choice none_choice duplicate valid matched
 
     if (( ${#tools[@]} == 0 )); then
         err "No tools configured for $category"
@@ -27,9 +27,11 @@ select_tool() {
     done
     all_choice="$index"
     printf '%d. all\n' "$all_choice"
+    none_choice=$((index + 1))
+    printf '%d. none\n' "$none_choice"
 
     while true; do
-        printf 'Choose one or more options (1 2 ... OR 1,2,... OR all): '
+        printf 'Choose one or more options (1 2 ... OR 1,2,... OR all OR none): '
         if ! IFS= read -r choice; then
             err "No selection received for $category tools"
             return 1
@@ -39,10 +41,14 @@ select_tool() {
         choice="${choice//,/ }"
         read -r -a choices <<< "$choice"
 
-        # A single "all" or its menu number selects the whole category
+        # Handle all or none
         if (( ${#choices[@]} == 1 )); then
             if [[ "${choices[0]}" == "all" || "${choices[0]}" == "$all_choice" ]]; then
                 SELECTED_TOOLS=("${tools[@]}")
+                return 0
+            fi
+            if [[ "${choices[0]}" == "none" || "${choices[0]}" == "$none_choice" ]]; then
+                SELECTED_TOOLS=()
                 return 0
             fi
         fi
@@ -82,7 +88,7 @@ select_tool() {
             return 0
         fi
 
-        warn "Invalid selection. Use menu numbers separated by spaces or commas, or choose all."
+        warn "Invalid selection. Use menu numbers separated by spaces or commas, or choose all or none."
     done
 }
 
