@@ -31,7 +31,7 @@ select_tool() {
     printf '%d. none\n' "$none_choice"
 
     while true; do
-        printf 'Choose one or more options (1 2 ... OR 1,2,... OR all OR none): '
+        printf '%sSelect numbers (e.g. 1 3 or 1,3), or type all/none: %s' "$COLOR_BOLD" "$COLOR_RESET"
         if ! IFS= read -r choice; then
             err "No selection received for $category tools"
             return 1
