@@ -30,6 +30,7 @@ cd S.E.T.U.P./hacking-setup
 ```bash
 ./setup.sh
 ```
+Follow the instructions and choose the tools you want from the menu.
 
 4. **Automatic clean up (Optional):**
 
