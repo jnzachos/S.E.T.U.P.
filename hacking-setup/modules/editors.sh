@@ -3,17 +3,25 @@
 run_editors() {
 
     log "Setting up text editors"
+    local tools=(nano Neovim "Visual Studio Code")
+    local tool
 
-    install_apt nano
-    install_neovim
-    install_vscode
+    select_tool "editor" "${tools[@]}" || return 1
+
+    for tool in "${SELECTED_TOOLS[@]}"; do
+        case "$tool" in
+            nano) install_apt nano ;;
+            Neovim) install_neovim ;;
+            "Visual Studio Code") install_vscode ;;
+        esac
+    done
 
 }
 
 install_neovim() {
     if command -v nvim &>/dev/null; then
         info "Neovim already installed, skipping"
-        return 1
+        return 0
     fi
 
     log "Installing Neovim..."

@@ -2,7 +2,8 @@
 
 run_net() {
     log "Setting up networking tools..."
-    install_apt socat
-    install_apt wireshark
-    install_apt netcat-openbsd
+    local tools=(socat wireshark netcat-openbsd ncat tshark tcpdump)
+
+    select_tool "networking" "${tools[@]}" || return 1
+    install_apt "${SELECTED_TOOLS[@]}"
 }

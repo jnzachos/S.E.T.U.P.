@@ -2,9 +2,23 @@
 
 run_recon() {
     log "Setting up reconnaissance tools..."
-    install_apt nmap
-    install_apt whatweb
-    install_apt gobuster
-    install_apt ffuf
-    install_git https://github.com/danielmiessler/SecLists.git /usr/share/seclists
+    local tools=(nmap whatweb gobuster ffuf SecLists)
+    local apt_tools=()
+    local tool
+    local install_seclists=false
+
+    select_tool "reconnaissance" "${tools[@]}" || return 1
+
+    for tool in "${SELECTED_TOOLS[@]}"; do
+        if [[ "$tool" == "SecLists" ]]; then
+            install_seclists=true
+        else
+            apt_tools+=("$tool")
+        fi
+    done
+
+    install_apt "${apt_tools[@]}"
+    if [[ "$install_seclists" == true ]]; then
+        install_git https://github.com/danielmiessler/SecLists.git /usr/share/seclists
+    fi
 }

@@ -2,22 +2,27 @@
 
 run_revbin() {
     log "Setting up reverse engineering and binary analysis tools..."
+    local tools=(binutils gdb pwndbg python3-pwntools checksec ROPgadget ltrace strace binwalk Ghidra)
+    local apt_tools=()
+    local tool
 
-    install_apt binutils
-    install_apt gdb
+    select_tool "reverse engineering" "${tools[@]}" || return 1
 
-    install_pwndbg
+    for tool in "${SELECTED_TOOLS[@]}"; do
+        case "$tool" in
+            pwndbg|ROPgadget|Ghidra) ;;
+            *) apt_tools+=("$tool") ;;
+        esac
+    done
+    install_apt "${apt_tools[@]}"
 
-    install_apt python3-pwntools
-    install_apt checksec
-
-    install_ROPgadget
-
-    install_apt ltrace
-    install_apt strace
-    install_apt binwalk
-
-    install_ghidra
+    for tool in "${SELECTED_TOOLS[@]}"; do
+        case "$tool" in
+            pwndbg) install_pwndbg ;;
+            ROPgadget) install_ROPgadget ;;
+            Ghidra) install_ghidra ;;
+        esac
+    done
 }
 
 install_pwndbg() {
